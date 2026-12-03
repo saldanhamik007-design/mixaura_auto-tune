@@ -75,8 +75,10 @@ ctest --test-dir build-dsp --output-on-failure
 
 The default build creates VST3 and CLAP mono/stereo binaries. Windows x64 builds
 are configured in `.github/workflows/build.yml`. The Windows CI run builds the
-VST3 and CLAP variants, runs the DSP tests, checks the VST3 bundle architecture,
-and publishes the `mix-xaur-autotune-windows-x64-vst3` artifact.
+VST3 and CLAP variants, runs the DSP tests, checks the VST3 bundle structure,
+and publishes the `mix-xaur-autotune-windows-x64-vst3` artifact. The downloaded
+modules were separately verified as PE32+ x86-64; no DAW-host load test has been
+performed.
 
 ### Installing the Windows VST3
 
