@@ -83,7 +83,12 @@ performed.
 ### Installing the Windows VST3
 
 Download and extract the Windows x64 VST3 artifact from the successful
-`Build` workflow run. Copy the included `.vst3` bundles to:
+`Build` workflow run. The plug-in binaries dynamically import the Microsoft
+Visual C++ runtime. Install the latest **Visual C++ Redistributable 2015–2022
+x64** from Microsoft's official
+[download page](https://aka.ms/vs/17/release/vc_redist.x64.exe) if it is not
+already installed. The redistributable installer is not included in the ZIP.
+Then copy the included `.vst3` bundles to:
 
 ```text
 C:\Program Files\Common Files\VST3
