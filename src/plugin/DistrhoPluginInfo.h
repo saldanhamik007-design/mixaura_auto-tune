@@ -5,9 +5,12 @@
 #define DISTRHO_PLUGIN_HAS_UI 1
 #define DISTRHO_PLUGIN_IS_RT_SAFE 1
 #define DISTRHO_PLUGIN_WANT_LATENCY 1
+#define DISTRHO_PLUGIN_WANT_STATE 1
+#define DISTRHO_PLUGIN_WANT_FULL_STATE 1
+#define DISTRHO_PLUGIN_WANT_PARAMETER_VALUE_CHANGE_REQUEST 1
 #define DISTRHO_UI_USE_NANOVG 1
-#define DISTRHO_UI_DEFAULT_WIDTH 1000
-#define DISTRHO_UI_DEFAULT_HEIGHT 620
+#define DISTRHO_UI_DEFAULT_WIDTH 1440
+#define DISTRHO_UI_DEFAULT_HEIGHT 900
 #define DISTRHO_UI_USER_RESIZABLE 1
 
 #ifdef MIXXAUR_MONO_BUILD
@@ -40,5 +43,26 @@ enum MixXaurParameters {
     kParameterCentsMeter,
     kParameterConfidenceMeter,
     kParameterHumanize,
+    kParameterVibratoPreserve,
+    kParameterCorrectionMode,
+    kParameterFlexTune,
+    kParameterFormantPreserve,
+    kParameterReferenceTuning,
+    kParameterVoiceRange,
+    kParameterPreset,
+    kParameterFrequencyMeter,
+    kParameterTargetNoteMeter,
+    kParameterTargetFrequencyMeter,
+    kParameterAutoKeyKey,
+    kParameterAutoKeyScale,
+    kParameterAutoKeyConfidence,
     kParameterCount
+};
+
+enum MixXaurStates {
+    kStateUserPreset1 = 0,
+    kStateUserPreset2,
+    kStateUserPreset3,
+    kStateUserPreset4,
+    kStateCount
 };

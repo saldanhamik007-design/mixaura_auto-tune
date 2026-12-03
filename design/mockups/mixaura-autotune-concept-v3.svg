@@ -1,0 +1,327 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title description">
+  <title id="title">MixAura Auto-Tune expanded interface concept v3</title>
+  <desc id="description">Static 1440 by 900 concept showing Auto-Key with confidence and manual confirmation, a pitch monitor, presets, three correction modes, manual key and scale, and independent Humanize and Vibrato Preserve controls. Humanize relaxes sustained-note convergence; Vibrato Preserve retains periodic pitch modulation. Natural mode prioritizes timbre and smooth transitions.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#111d2c"/>
+      <stop offset=".52" stop-color="#09111c"/>
+      <stop offset="1" stop-color="#101a29"/>
+    </linearGradient>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#1a2a3c"/>
+      <stop offset="1" stop-color="#101a29"/>
+    </linearGradient>
+    <linearGradient id="tealLine" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#58e1d1" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#58e1d1" stop-opacity=".01"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#ffcf7e"/>
+      <stop offset="1" stop-color="#f2a953"/>
+    </linearGradient>
+    <radialGradient id="ambient">
+      <stop stop-color="#34c8bb" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#34c8bb" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#020711" flood-opacity=".5"/>
+    </filter>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="pitchPlot"><rect x="381" y="229" width="651" height="323" rx="8"/></clipPath>
+    <style>
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .white { fill:#f1f5f9; }
+      .muted { fill:#91a5ba; }
+      .dim { fill:#657a91; }
+      .teal { fill:#60e1d2; }
+      .goldText { fill:#ffd080; }
+      .caps { font-size:10px; font-weight:750; letter-spacing:1.55px; }
+      .rule { stroke:#293a4e; stroke-width:1; }
+      .card { fill:#111c2a; stroke:#2b3c51; stroke-width:1.2; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="900" fill="#060b13"/>
+  <ellipse cx="720" cy="425" rx="740" ry="540" fill="url(#ambient)"/>
+  <g filter="url(#shadow)">
+    <rect x="28" y="24" width="1384" height="852" rx="22" fill="url(#bg)" stroke="#2b3c50" stroke-width="1.5"/>
+    <path d="M50 24h1340a22 22 0 0 1 22 22v89H28V46a22 22 0 0 1 22-22z" fill="url(#header)"/>
+    <path d="M28 135h1384" stroke="#29394d"/>
+  </g>
+
+  <!-- Product identity, preset access, correction profile, and bypass -->
+  <g transform="translate(57 49)">
+    <path d="M0 16 18 3l18 13v24L18 53 0 40z" fill="#142b39" stroke="#54ddce" stroke-width="1.6"/>
+    <path d="M8 29h5l4-11 5 23 5-15 4 3h4" fill="none" stroke="#63e6d5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="49" y="24" class="white" font-size="20" font-weight="800" letter-spacing="2.2">MIXAURA</text>
+    <text x="50" y="45" class="muted" font-size="10" font-weight="700" letter-spacing="3">AUTO-TUNE</text>
+  </g>
+  <g>
+    <rect x="344" y="48" width="206" height="55" rx="12" fill="#142133" stroke="#40536a"/>
+    <text x="360" y="68" class="dim" font-size="8" font-weight="750" letter-spacing="1.4">PRESET  ·  NATURAL</text>
+    <text x="360" y="89" class="white" font-size="13" font-weight="700">Natural Vocal</text>
+    <path d="m521 70 6 6 6-6" fill="none" stroke="#8da2b8" stroke-width="1.6"/>
+    <text x="574" y="56" class="dim" font-size="8" font-weight="750" letter-spacing="1.3">CORRECTION MODE</text>
+    <g transform="translate(574 65)">
+      <rect width="100" height="38" rx="9" fill="#17403d" stroke="#4ed8c8"/>
+      <text x="50" y="24" class="teal" font-size="10" font-weight="750" text-anchor="middle">NATURAL</text>
+      <rect x="105" width="100" height="38" rx="9" fill="#142133" stroke="#34475c"/>
+      <text x="155" y="24" class="muted" font-size="10" font-weight="700" text-anchor="middle">MODERN</text>
+      <rect x="210" width="100" height="38" rx="9" fill="#142133" stroke="#34475c"/>
+      <text x="260" y="24" class="muted" font-size="10" font-weight="700" text-anchor="middle">HARD TUNE</text>
+    </g>
+    <text x="624" y="119" class="dim" font-size="7" text-anchor="middle">gentle · timbre-first</text>
+    <text x="729" y="119" class="dim" font-size="7" text-anchor="middle">firm · smooth transitions</text>
+    <text x="834" y="119" class="dim" font-size="7" text-anchor="middle">fast · deliberate effect</text>
+    <g transform="translate(1095 52)">
+      <rect width="126" height="46" rx="12" fill="#30271a" stroke="#8c6935"/>
+      <text x="63" y="19" fill="#f3c779" font-size="9" font-weight="750" text-anchor="middle" letter-spacing="1.1">CONCEPT V3</text>
+      <text x="63" y="35" fill="#d9b677" font-size="9" text-anchor="middle">illustrative state</text>
+      <rect x="138" width="117" height="46" rx="12" fill="#35212a" stroke="#75414b"/>
+      <circle cx="158" cy="23" r="5" fill="#fa7880"/>
+      <text x="171" y="27" fill="#ffd7d8" font-size="10" font-weight="750" letter-spacing=".7">BYPASS</text>
+    </g>
+  </g>
+
+  <!-- Auto-Key and voice monitor -->
+  <g>
+    <rect x="52" y="154" width="292" height="276" rx="16" class="card"/>
+    <text x="74" y="184" class="muted caps">AUTO-KEY</text>
+    <circle cx="314" cy="179" r="4" fill="#f0bd68"/>
+    <text x="74" y="207" class="dim" font-size="10">Suggestion from recent voiced notes</text>
+    <rect x="74" y="223" width="248" height="81" rx="11" fill="#0c1521" stroke="#26364a"/>
+    <text x="91" y="247" class="dim" font-size="8" font-weight="750" letter-spacing="1.3">ILLUSTRATIVE SUGGESTION</text>
+    <text x="91" y="280" class="white" font-size="25" font-weight="750">A minor</text>
+    <text x="303" y="278" class="goldText" font-size="15" font-weight="750" text-anchor="end">62%</text>
+    <rect x="91" y="289" width="208" height="4" rx="2" fill="#26364a"/>
+    <rect x="91" y="289" width="129" height="4" rx="2" fill="#e8b65f"/>
+    <rect x="74" y="315" width="118" height="34" rx="9" fill="#17403d" stroke="#4ed8c8"/>
+    <text x="133" y="337" class="teal" font-size="10" font-weight="750" text-anchor="middle">USE SUGGESTION</text>
+    <rect x="201" y="315" width="121" height="34" rx="9" fill="#172334" stroke="#35475c"/>
+    <text x="261" y="337" class="muted" font-size="10" font-weight="700" text-anchor="middle">DISMISS</text>
+    <text x="74" y="368" class="dim" font-size="9">Confirmation updates the manual Key / Scale.</text>
+    <text x="74" y="383" class="dim" font-size="9">Low confidence? Keep or choose them yourself.</text>
+    <rect x="74" y="395" width="108" height="26" rx="7" fill="#172638" stroke="#34475c"/>
+    <text x="86" y="412" class="dim" font-size="8" font-weight="700" letter-spacing=".8">KEY</text>
+    <text x="144" y="413" class="white" font-size="11" font-weight="700">A</text>
+    <path d="m163 404 4 4 4-4" fill="none" stroke="#8da2b8" stroke-width="1.3"/>
+    <rect x="190" y="395" width="132" height="26" rx="7" fill="#172638" stroke="#34475c"/>
+    <text x="202" y="412" class="dim" font-size="8" font-weight="700" letter-spacing=".8">SCALE</text>
+    <text x="258" y="413" class="white" font-size="11" font-weight="700">Minor</text>
+    <path d="m303 404 4 4 4-4" fill="none" stroke="#8da2b8" stroke-width="1.3"/>
+
+    <rect x="52" y="446" width="292" height="202" rx="16" class="card"/>
+    <text x="74" y="476" class="muted caps">VOICE INPUT</text>
+    <circle cx="314" cy="471" r="4" fill="#59ddca" filter="url(#glow)"/>
+    <text x="74" y="528" class="white" font-size="49" font-weight="750" letter-spacing="-2">A3</text>
+    <text x="76" y="551" class="teal" font-size="15" font-weight="650">217.8 Hz</text>
+    <text x="76" y="573" class="dim" font-size="9">Detected pitch estimate</text>
+    <path d="M74 589h248" class="rule"/>
+    <text x="74" y="612" class="dim" font-size="9" font-weight="700" letter-spacing=".8">DEVIATION</text>
+    <text x="173" y="612" class="goldText" font-size="12" font-weight="750">−18 cents</text>
+    <text x="74" y="632" class="dim" font-size="9">TRACK CONFIDENCE</text>
+    <rect x="202" y="625" width="94" height="5" rx="2.5" fill="#26364a"/>
+    <rect x="202" y="625" width="72" height="5" rx="2.5" fill="#55daca"/>
+    <text x="320" y="632" class="teal" font-size="9" text-anchor="end">76%</text>
+  </g>
+
+  <!-- Pitch visualization: explicitly a monitor, not a manual editor -->
+  <g>
+    <rect x="362" y="154" width="690" height="494" rx="16" class="card"/>
+    <text x="386" y="184" class="muted caps">LIVE PITCH MONITOR</text>
+    <text x="1028" y="184" class="dim" font-size="8" font-weight="700" text-anchor="end" letter-spacing=".8">ILLUSTRATIVE TRACE · NOT LIVE DATA</text>
+    <g transform="translate(386 208)">
+      <circle cx="4" cy="4" r="3.5" fill="#58dfd0"/>
+      <text x="14" y="8" class="muted" font-size="9">DETECTED PITCH</text>
+      <path d="M132 4h22" stroke="#ffc875" stroke-width="2" stroke-linecap="round"/>
+      <text x="162" y="8" class="muted" font-size="9">SCALE TARGET</text>
+      <text x="642" y="8" class="dim" font-size="9" text-anchor="end">3 s HISTORY</text>
+    </g>
+    <rect x="381" y="229" width="651" height="323" rx="8" fill="#09111b" stroke="#26364a"/>
+    <g clip-path="url(#pitchPlot)">
+      <rect x="381" y="229" width="651" height="323" fill="#09111b"/>
+      <g stroke="#1b293a" stroke-width="1">
+        <path d="M440 229v323M520 229v323M600 229v323M680 229v323M760 229v323M840 229v323M920 229v323M1000 229v323"/>
+        <path d="M381 265h651M381 301h651M381 337h651M381 373h651M381 409h651M381 445h651M381 481h651M381 517h651"/>
+      </g>
+      <g fill="#71869c" font-size="9" font-weight="650">
+        <text x="390" y="260">E4</text><text x="390" y="296">D4</text><text x="390" y="332">C4</text>
+        <text x="390" y="368">B3</text><text x="390" y="404">A3</text><text x="390" y="440">G3</text>
+        <text x="390" y="476">F3</text><text x="390" y="512">E3</text><text x="390" y="548">D3</text>
+      </g>
+      <path d="M421 399h611" stroke="#d8a85f" stroke-opacity=".55" stroke-dasharray="4 6"/>
+      <g fill="#e9b46b" fill-opacity=".12" stroke="#e9b46b" stroke-opacity=".6">
+        <rect x="464" y="391" width="120" height="16" rx="5"/>
+        <rect x="592" y="355" width="126" height="16" rx="5"/>
+        <rect x="727" y="391" width="133" height="16" rx="5"/>
+        <rect x="869" y="319" width="137" height="16" rx="5"/>
+      </g>
+      <path d="M421 411 C443 408 452 394 469 389 S494 394 509 385 S539 378 554 389
+               S575 411 591 401 S610 385 625 370 S653 361 669 370 S696 385 712 374
+               S734 354 750 363 S777 382 793 394 S820 413 837 403 S854 383 872 391
+               S897 411 916 396 S940 373 958 341 S986 328 1002 340 S1019 354 1044 323
+               L1044 420 L421 420Z" fill="url(#tealLine)"/>
+      <path d="M421 411 C443 408 452 394 469 389 S494 394 509 385 S539 378 554 389
+               S575 411 591 401 S610 385 625 370 S653 361 669 370 S696 385 712 374
+               S734 354 750 363 S777 382 793 394 S820 413 837 403 S854 383 872 391
+               S897 411 916 396 S940 373 958 341 S986 328 1002 340 S1019 354 1044 323"
+            fill="none" stroke="#58dfd0" stroke-width="2.7" stroke-linecap="round" filter="url(#glow)"/>
+      <path d="M421 399H584M592 363H718M727 399H861M869 327H1044"
+            fill="none" stroke="url(#gold)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M1023 229v323" stroke="#dce8f1" stroke-opacity=".42" stroke-dasharray="3 5"/>
+      <circle cx="1018" cy="328" r="5" fill="#ffd17f" stroke="#fff1d2" stroke-width="1.4"/>
+    </g>
+    <text x="421" y="570" class="dim" font-size="8">−3 s</text>
+    <text x="1024" y="570" class="dim" font-size="8" text-anchor="end">NOW</text>
+    <rect x="381" y="581" width="651" height="45" rx="9" fill="#0d1724" stroke="#243449"/>
+    <text x="399" y="599" class="dim" font-size="8" font-weight="700" letter-spacing="1">CURRENT CORRECTION</text>
+    <text x="399" y="616" class="white" font-size="11" font-weight="700">A3</text>
+    <text x="433" y="616" class="goldText" font-size="10">target note</text>
+    <path d="M573 604h42" stroke="#58dfd0" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="623" y="608" class="dim" font-size="9">input</text>
+    <path d="M687 604h42" stroke="#ffc875" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="737" y="608" class="dim" font-size="9">target path</text>
+    <text x="1014" y="608" class="dim" font-size="9" text-anchor="end">History only; no manual note editing</text>
+  </g>
+
+  <!-- Preset categories and primary controls -->
+  <g>
+    <rect x="1070" y="154" width="318" height="494" rx="16" class="card"/>
+    <text x="1092" y="184" class="muted caps">PRESETS</text>
+    <rect x="1301" y="166" width="64" height="25" rx="7" fill="#172638" stroke="#35485e"/>
+    <text x="1333" y="182" class="teal" font-size="8" font-weight="750" text-anchor="middle">SAVE +</text>
+    <g transform="translate(1092 198)">
+      <rect width="66" height="24" rx="7" fill="#17403d" stroke="#4ed8c8"/>
+      <text x="33" y="16" class="teal" font-size="8" font-weight="750" text-anchor="middle">NATURAL</text>
+      <rect x="70" width="66" height="24" rx="7" fill="#172638" stroke="#34475c"/>
+      <text x="103" y="16" class="muted" font-size="8" font-weight="700" text-anchor="middle">MODERN</text>
+      <rect x="140" width="72" height="24" rx="7" fill="#172638" stroke="#34475c"/>
+      <text x="176" y="16" class="muted" font-size="8" font-weight="700" text-anchor="middle">AGGRESSIVE</text>
+      <rect x="216" width="58" height="24" rx="7" fill="#172638" stroke="#34475c"/>
+      <text x="245" y="16" class="muted" font-size="8" font-weight="700" text-anchor="middle">VOICE</text>
+    </g>
+    <g font-size="9">
+      <rect x="1092" y="231" width="274" height="22" rx="6" fill="#1a3940" stroke="#367e78"/>
+      <circle cx="1105" cy="242" r="3" fill="#58dfd0"/>
+      <text x="1115" y="245" class="white" font-weight="700">Natural Vocal</text>
+      <text x="1354" y="245" class="teal" font-size="8" text-anchor="end">SELECTED</text>
+      <text x="1104" y="270" class="muted">Soft Correction</text>
+      <text x="1240" y="270" class="muted">Gentle Tuning</text>
+      <text x="1104" y="288" class="muted">Warm Vocal</text>
+      <text x="1240" y="288" class="dim">+ User Presets…</text>
+    </g>
+    <path d="M1092 303h274" class="rule"/>
+    <text x="1092" y="326" class="dim" font-size="8" font-weight="750" letter-spacing="1.2">PRIMARY CONTROLS</text>
+
+    <text x="1092" y="351" class="muted" font-size="9" font-weight="700">CORRECTION AMOUNT</text>
+    <text x="1364" y="351" class="teal" font-size="10" font-weight="750" text-anchor="end">82%</text>
+    <rect x="1092" y="362" width="274" height="7" rx="3.5" fill="#27384c"/>
+    <rect x="1092" y="362" width="225" height="7" rx="3.5" fill="#53dccc"/>
+    <circle cx="1317" cy="365.5" r="8" fill="#e8f4f4" stroke="#57ddcd" stroke-width="2"/>
+
+    <text x="1092" y="399" class="muted" font-size="9" font-weight="700">RETUNE SPEED</text>
+    <text x="1364" y="399" class="teal" font-size="10" font-weight="750" text-anchor="end">44 ms</text>
+    <rect x="1092" y="410" width="274" height="7" rx="3.5" fill="#27384c"/>
+    <rect x="1092" y="410" width="125" height="7" rx="3.5" fill="#53dccc"/>
+    <circle cx="1217" cy="413.5" r="8" fill="#e8f4f4" stroke="#57ddcd" stroke-width="2"/>
+
+    <text x="1092" y="447" class="muted" font-size="9" font-weight="700">HUMANIZE</text>
+    <text x="1364" y="447" class="goldText" font-size="10" font-weight="750" text-anchor="end">65%</text>
+    <rect x="1092" y="458" width="274" height="7" rx="3.5" fill="#27384c"/>
+    <rect x="1092" y="458" width="178" height="7" rx="3.5" fill="#e5b767"/>
+    <circle cx="1270" cy="461.5" r="8" fill="#fff2d6" stroke="#edbd6a" stroke-width="2"/>
+    <text x="1092" y="482" class="dim" font-size="8">Relaxes sustained-note convergence</text>
+
+    <rect x="1092" y="503" width="274" height="119" rx="10" fill="#0d1724" stroke="#26374c"/>
+    <text x="1108" y="526" class="dim" font-size="8" font-weight="750" letter-spacing="1">PRESET BROWSER</text>
+    <text x="1108" y="547" class="muted" font-size="8">Natural · Modern · Aggressive · Voice</text>
+    <text x="1108" y="566" class="dim" font-size="8">Category opens the matching preset list.</text>
+    <path d="M1108 579h242" class="rule"/>
+    <text x="1108" y="599" class="teal" font-size="8" font-weight="700">Load / Save User Preset</text>
+    <text x="1350" y="599" class="dim" font-size="8" text-anchor="end">host state + file</text>
+  </g>
+
+  <!-- Scale keyboard and deliberate advanced section -->
+  <g>
+    <rect x="52" y="668" width="498" height="156" rx="15" class="card"/>
+    <text x="73" y="697" class="muted caps">SCALE MAP</text>
+    <text x="73" y="716" class="dim" font-size="9">Allowed notes highlighted · active target outlined</text>
+    <g transform="translate(72 737)">
+      <rect x="0" y="0" width="37" height="61" rx="5" fill="#17403d" stroke="#57dccc" stroke-width="1.4"/>
+      <rect x="39" y="0" width="37" height="61" rx="5" fill="#111a27" stroke="#29394d"/>
+      <rect x="78" y="0" width="37" height="61" rx="5" fill="#1a3040" stroke="#3d596d"/>
+      <rect x="117" y="0" width="37" height="61" rx="5" fill="#1a3040" stroke="#3d596d"/>
+      <rect x="156" y="0" width="37" height="61" rx="5" fill="#111a27" stroke="#29394d"/>
+      <rect x="195" y="0" width="37" height="61" rx="5" fill="#1a3040" stroke="#3d596d"/>
+      <rect x="234" y="0" width="37" height="61" rx="5" fill="#111a27" stroke="#29394d"/>
+      <rect x="273" y="0" width="37" height="61" rx="5" fill="#1a3040" stroke="#3d596d"/>
+      <rect x="312" y="0" width="37" height="61" rx="5" fill="#1a3040" stroke="#3d596d"/>
+      <rect x="351" y="0" width="37" height="61" rx="5" fill="#111a27" stroke="#29394d"/>
+      <rect x="390" y="0" width="37" height="61" rx="5" fill="#1a3040" stroke="#3d596d"/>
+      <rect x="429" y="0" width="37" height="61" rx="5" fill="#111a27" stroke="#29394d"/>
+      <g font-size="8" font-weight="750" text-anchor="middle">
+        <text x="18.5" y="35" fill="#65e2d2">A</text><text x="57.5" y="35" fill="#576c82">A♯</text>
+        <text x="96.5" y="35" fill="#a8bdcf">B</text><text x="135.5" y="35" fill="#a8bdcf">C</text>
+        <text x="174.5" y="35" fill="#576c82">C♯</text><text x="213.5" y="35" fill="#a8bdcf">D</text>
+        <text x="252.5" y="35" fill="#576c82">D♯</text><text x="291.5" y="35" fill="#a8bdcf">E</text>
+        <text x="330.5" y="35" fill="#a8bdcf">F</text><text x="369.5" y="35" fill="#576c82">F♯</text>
+        <text x="408.5" y="35" fill="#a8bdcf">G</text><text x="447.5" y="35" fill="#576c82">G♯</text>
+      </g>
+    </g>
+
+    <rect x="568" y="668" width="820" height="156" rx="15" class="card"/>
+    <text x="590" y="697" class="muted caps">ADVANCED CONTROLS</text>
+    <rect x="1266" y="680" width="100" height="24" rx="7" fill="#172638" stroke="#34475c"/>
+    <text x="1316" y="696" class="teal" font-size="8" font-weight="750" text-anchor="middle">EXPANDED  ⌃</text>
+    <path d="M590 711h776" class="rule"/>
+
+    <g transform="translate(590 727)">
+      <text x="0" y="10" class="dim" font-size="8" font-weight="750" letter-spacing=".8">FORMANT PRESERVE</text>
+      <rect x="0" y="22" width="107" height="34" rx="9" fill="#17403d" stroke="#4ed8c8"/>
+      <circle cx="87" cy="39" r="9" fill="#65e2d2"/>
+      <text x="15" y="43" class="teal" font-size="9" font-weight="750">ON</text>
+      <text x="0" y="72" class="dim" font-size="8">Protects vocal identity</text>
+
+      <path d="M132 0v83" class="rule"/>
+      <text x="151" y="10" class="dim" font-size="8" font-weight="750" letter-spacing=".8">FLEX TUNE</text>
+      <text x="257" y="10" class="goldText" font-size="9" font-weight="750" text-anchor="end">12 cents</text>
+      <rect x="151" y="31" width="106" height="5" rx="2.5" fill="#27384c"/>
+      <rect x="151" y="31" width="27" height="5" rx="2.5" fill="#e5b767"/>
+      <circle cx="178" cy="33.5" r="6" fill="#fff2d6"/>
+      <text x="151" y="72" class="dim" font-size="8">Natural tolerance before tuning</text>
+
+      <path d="M282 0v83" class="rule"/>
+      <text x="301" y="10" class="dim" font-size="8" font-weight="750" letter-spacing=".8">REFERENCE TUNING</text>
+      <rect x="301" y="22" width="110" height="34" rx="9" fill="#172638" stroke="#34475c"/>
+      <text x="315" y="43" class="white" font-size="10" font-weight="700">A4 = 440 Hz</text>
+      <path d="m394 35 4 4 4-4" fill="none" stroke="#8da2b8" stroke-width="1.3"/>
+      <text x="301" y="72" class="dim" font-size="8">Tuning reference</text>
+
+      <path d="M432 0v83" class="rule"/>
+      <text x="451" y="10" class="dim" font-size="8" font-weight="750" letter-spacing=".8">VOICE RANGE</text>
+      <rect x="451" y="22" width="108" height="34" rx="9" fill="#172638" stroke="#34475c"/>
+      <text x="465" y="43" class="white" font-size="10" font-weight="700">Auto</text>
+      <path d="m542 35 4 4 4-4" fill="none" stroke="#8da2b8" stroke-width="1.3"/>
+      <text x="451" y="72" class="dim" font-size="8">Search range, not gender</text>
+
+      <path d="M581 0v83" class="rule"/>
+      <text x="600" y="10" class="dim" font-size="8" font-weight="750" letter-spacing=".55">VIBRATO PRESERVE</text>
+      <text x="776" y="10" class="goldText" font-size="9" font-weight="750" text-anchor="end">70%</text>
+      <rect x="600" y="31" width="176" height="5" rx="2.5" fill="#27384c"/>
+      <rect x="600" y="31" width="123" height="5" rx="2.5" fill="#e5b767"/>
+      <circle cx="723" cy="33.5" r="6" fill="#fff2d6"/>
+      <text x="600" y="58" class="dim" font-size="8">Preserves periodic pitch</text>
+      <text x="600" y="72" class="dim" font-size="8">modulation independently</text>
+    </g>
+  </g>
+
+  <g transform="translate(73 850)">
+    <circle cx="4" cy="0" r="3.5" fill="#58dfd0"/>
+    <text x="17" y="4" class="dim" font-size="9">44.1 kHz</text>
+    <text x="101" y="4" class="dim" font-size="9">60 ms latency (current design)</text>
+    <text x="1292" y="4" class="dim" font-size="9" text-anchor="end">STATIC CONCEPT  ·  ILLUSTRATIVE VALUES / NO LIVE PROCESSING</text>
+  </g>
+</svg>

@@ -1,9 +1,11 @@
 #include "dsp/PitchCorrector.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -175,8 +177,67 @@ void testHumanizeRecovery()
 
     require(earlyTarget > 444.0f,
             "Humanize did not preserve the initial pitch movement");
-    require(sustainedTarget < 442.0f,
-            "Humanize did not recover correction during a sustained note");
+    require(sustainedTarget < 445.0f,
+            "Humanize did not converge while retaining a small sustained pitch nuance");
+}
+
+float measureTargetPitchSpan(const float humanize, const float vibratoPreserve)
+{
+    constexpr std::uint32_t sampleRate = 48000;
+    constexpr std::uint32_t blockSize = 128;
+    constexpr double baseFrequency = 452.0;
+    constexpr double vibratoCents = 30.0;
+    constexpr double vibratoRate = 5.0;
+    constexpr std::size_t totalFrames = sampleRate * 2;
+    std::vector<float> input(totalFrames);
+    std::vector<float> output(totalFrames);
+    double phase = 0.0;
+    for (std::size_t i = 0; i < totalFrames; ++i) {
+        const double time = static_cast<double>(i) / sampleRate;
+        const double cents = vibratoCents * std::sin(6.28318530717958647692 * vibratoRate * time);
+        const double frequency = baseFrequency * std::pow(2.0, cents / 1200.0);
+        input[i] = 0.25f * static_cast<float>(std::sin(phase));
+        phase += 6.28318530717958647692 * frequency / sampleRate;
+    }
+
+    mixaura::PitchCorrector corrector;
+    require(corrector.prepare(sampleRate), "Could not prepare vibrato test");
+    mixaura::TuningParameters parameters;
+    parameters.key = 9;
+    parameters.scale = mixaura::Scale::major;
+    parameters.correction = 1.0f;
+    parameters.retuneMilliseconds = 5.0f;
+    parameters.humanize = humanize;
+    parameters.vibratoPreserve = vibratoPreserve;
+
+    float minimumMidi = 127.0f;
+    float maximumMidi = 0.0f;
+    for (std::size_t offset = 0; offset < totalFrames; offset += blockSize) {
+        const std::size_t count = std::min<std::size_t>(blockSize, totalFrames - offset);
+        const float* inputs[] = {input.data() + offset};
+        float* outputs[] = {output.data() + offset};
+        corrector.processBlock(inputs, outputs, static_cast<std::uint32_t>(count), 1, parameters);
+        if (offset >= sampleRate) {
+            const float targetMidi = static_cast<float>(
+                mixaura::PitchCorrector::frequencyToMidi(corrector.readout().targetFrequencyHz));
+            minimumMidi = std::min(minimumMidi, targetMidi);
+            maximumMidi = std::max(maximumMidi, targetMidi);
+        }
+    }
+    return (maximumMidi - minimumMidi) * 100.0f;
+}
+
+void testHumanizePreservesVibrato()
+{
+    const float preservedSpan = measureTargetPitchSpan(0.0f, 1.0f);
+    const float humanizeOnlySpan = measureTargetPitchSpan(1.0f, 0.0f);
+    const float flattenedSpan = measureTargetPitchSpan(0.0f, 0.0f);
+    require(preservedSpan > 20.0f,
+            "Vibrato Preserve did not retain sustained vocal vibrato");
+    require(humanizeOnlySpan < preservedSpan * 0.5f,
+            "Humanize incorrectly controls the independent vibrato path");
+    require(flattenedSpan < 5.0f,
+            "Zero Vibrato Preserve did not flatten the synthetic vibrato");
 }
 
 void testNoteTransitionHysteresis()
@@ -209,6 +270,244 @@ void testNoteTransitionHysteresis()
             "Scale-note hysteresis did not retain the selected target note");
     require(corrector.readout().centsFromTarget > 70.0f,
             "Scale target chattered across the note boundary without hysteresis");
+}
+
+float targetAtMode(const mixaura::CorrectionMode mode)
+{
+    constexpr std::uint32_t sampleRate = 48000;
+    constexpr std::size_t totalFrames = sampleRate / 10;
+    constexpr std::size_t sampleAt = sampleRate * 45 / 1000;
+    std::vector<float> input(totalFrames);
+    std::vector<float> output(totalFrames);
+    for (std::size_t i = 0; i < totalFrames; ++i) {
+        input[i] = 0.25f * static_cast<float>(std::sin(
+                                6.28318530717958647692 * 392.0 * i / sampleRate));
+    }
+
+    mixaura::PitchCorrector corrector;
+    require(corrector.prepare(sampleRate), "Could not prepare mode response test");
+    mixaura::TuningParameters parameters;
+    parameters.key = 0;
+    parameters.scale = mixaura::Scale::major;
+    parameters.correction = 1.0f;
+    parameters.retuneMilliseconds = 5.0f;
+    parameters.mode = mode;
+    parameters.humanize = 0.0f;
+    parameters.vibratoPreserve = 0.0f;
+    for (std::size_t offset = 0; offset < totalFrames; offset += 64) {
+        const std::size_t count = std::min<std::size_t>(64, totalFrames - offset);
+        const float* inputs[] = {input.data() + offset};
+        float* outputs[] = {output.data() + offset};
+        corrector.processBlock(inputs, outputs, static_cast<std::uint32_t>(count), 1, parameters);
+        if (offset + count >= sampleAt)
+            return corrector.readout().targetFrequencyHz;
+    }
+    return 0.0f;
+}
+
+void testCorrectionModes()
+{
+    const float natural = targetAtMode(mixaura::CorrectionMode::natural);
+    const float modern = targetAtMode(mixaura::CorrectionMode::modern);
+    const float hard = targetAtMode(mixaura::CorrectionMode::hardTune);
+    const auto centsFromTarget = [](const float frequency) {
+        return std::abs(1200.0 * std::log2(frequency / 392.0));
+    };
+    require(hard > 390.0f && hard < 395.0f,
+            "Hard Tune did not approach the selected note quickly");
+    require(centsFromTarget(natural) > centsFromTarget(hard) + 3.0,
+            "Natural mode did not use a slower, smoother retune response");
+    require(centsFromTarget(modern) >= centsFromTarget(hard) &&
+                centsFromTarget(modern) <= centsFromTarget(natural),
+            "Modern mode did not sit between Natural and Hard Tune response");
+}
+
+float finalTargetFrequency(const float inputFrequency, const float flexTuneCents)
+{
+    constexpr std::uint32_t sampleRate = 48000;
+    constexpr std::uint32_t blockSize = 128;
+    constexpr std::size_t totalFrames = sampleRate;
+    std::vector<float> input(totalFrames);
+    std::vector<float> output(totalFrames);
+    for (std::size_t i = 0; i < totalFrames; ++i) {
+        input[i] = 0.2f * static_cast<float>(std::sin(
+                                6.28318530717958647692 * inputFrequency * i / sampleRate));
+    }
+    mixaura::PitchCorrector corrector;
+    require(corrector.prepare(sampleRate), "Could not prepare Flex Tune test");
+    mixaura::TuningParameters parameters;
+    parameters.key = 9;
+    parameters.scale = mixaura::Scale::major;
+    parameters.correction = 1.0f;
+    parameters.retuneMilliseconds = 8.0f;
+    parameters.mode = mixaura::CorrectionMode::modern;
+    parameters.flexTuneCents = flexTuneCents;
+    parameters.humanize = 0.0f;
+    parameters.vibratoPreserve = 0.0f;
+    for (std::size_t offset = 0; offset < totalFrames; offset += blockSize) {
+        const std::size_t count = std::min<std::size_t>(blockSize, totalFrames - offset);
+        const float* inputs[] = {input.data() + offset};
+        float* outputs[] = {output.data() + offset};
+        corrector.processBlock(inputs, outputs, static_cast<std::uint32_t>(count), 1, parameters);
+    }
+    return corrector.readout().targetFrequencyHz;
+}
+
+void testFlexTuneAndReferenceTuning()
+{
+    const float snapped = finalTargetFrequency(442.5f, 0.0f);
+    const float flexible = finalTargetFrequency(442.5f, 20.0f);
+    const double snappedCents = std::abs(1200.0 * std::log2(snapped / 440.0));
+    const double flexibleCents = std::abs(1200.0 * std::log2(flexible / 440.0));
+    require(snappedCents < 3.0, "Flex Tune zero did not correct toward the scale note");
+    require(flexibleCents > 7.0 && flexibleCents < 15.0,
+            "Flex Tune did not retain small pitch deviations inside its tolerance");
+
+    constexpr std::uint32_t sampleRate = 48000;
+    mixaura::PitchCorrector tunedReference;
+    require(tunedReference.prepare(sampleRate), "Could not prepare reference-tuning test");
+    std::vector<float> input(sampleRate);
+    std::vector<float> output(sampleRate);
+    for (std::size_t i = 0; i < input.size(); ++i)
+        input[i] = 0.2f * static_cast<float>(std::sin(
+                                6.28318530717958647692 * 442.0 * i / sampleRate));
+    mixaura::TuningParameters parameters;
+    parameters.key = 9;
+    parameters.scale = mixaura::Scale::major;
+    parameters.referenceHz = 442.0f;
+    parameters.humanize = 0.0f;
+    parameters.vibratoPreserve = 0.0f;
+    const float* inputs[] = {input.data()};
+    float* outputs[] = {output.data()};
+    tunedReference.processBlock(inputs, outputs, static_cast<std::uint32_t>(input.size()),
+                                1, parameters);
+    require(std::abs(tunedReference.readout().targetFrequencyHz - 442.0f) < 1.5f,
+            "Reference tuning did not use the requested A4 frequency");
+}
+
+std::vector<float> renderFormantSetting(const bool preserveFormants)
+{
+    constexpr std::uint32_t sampleRate = 48000;
+    constexpr std::size_t totalFrames = sampleRate;
+    std::vector<float> input(totalFrames);
+    std::vector<float> output(totalFrames);
+    for (std::size_t i = 0; i < totalFrames; ++i) {
+        const double phase = 6.28318530717958647692 * 452.0 * i / sampleRate;
+        input[i] = 0.18f * static_cast<float>(std::sin(phase)) +
+                   0.08f * static_cast<float>(std::sin(2.0 * phase)) +
+                   0.04f * static_cast<float>(std::sin(3.0 * phase));
+    }
+
+    mixaura::PitchCorrector corrector;
+    require(corrector.prepare(sampleRate), "Could not prepare formant-path test");
+    mixaura::TuningParameters parameters;
+    parameters.key = 9;
+    parameters.scale = mixaura::Scale::major;
+    parameters.correction = 1.0f;
+    parameters.retuneMilliseconds = 10.0f;
+    parameters.mode = mixaura::CorrectionMode::modern;
+    parameters.humanize = 0.0f;
+    parameters.vibratoPreserve = 0.0f;
+    parameters.formantPreserve = preserveFormants;
+    constexpr std::uint32_t blockSize = 128;
+    for (std::size_t offset = 0; offset < totalFrames; offset += blockSize) {
+        const std::size_t count = std::min<std::size_t>(blockSize, totalFrames - offset);
+        const float* inputs[] = {input.data() + offset};
+        float* outputs[] = {output.data() + offset};
+        corrector.processBlock(inputs, outputs, static_cast<std::uint32_t>(count), 1, parameters);
+    }
+    return output;
+}
+
+void testFormantPreserveChangesResynthesis()
+{
+    const auto preserved = renderFormantSetting(true);
+    const auto shifted = renderFormantSetting(false);
+    double differenceEnergy = 0.0;
+    std::size_t count = 0;
+    for (std::size_t i = 48000 / 2; i < preserved.size(); ++i) {
+        const double difference = preserved[i] - shifted[i];
+        differenceEnergy += difference * difference;
+        ++count;
+    }
+    const double rmsDifference = std::sqrt(differenceEnergy / count);
+    require(rmsDifference > 1.0e-4,
+            "Formant Preserve did not select a distinct resynthesis path");
+}
+
+void testAutoKeyNeedsMusicalEvidence()
+{
+    constexpr std::uint32_t sampleRate = 48000;
+    constexpr std::uint32_t blockSize = 128;
+    constexpr std::size_t noteFrames = sampleRate * 2 / 5;
+    constexpr std::array<double, 9> aMajorNotes{{
+        440.0, 659.255, 554.365, 440.0, 493.883,
+        587.330, 739.989, 659.255, 440.0
+    }};
+    const std::size_t totalFrames = noteFrames * aMajorNotes.size() * 2;
+    std::vector<float> input(totalFrames);
+    std::vector<float> output(totalFrames);
+    double phase = 0.0;
+    for (std::size_t i = 0; i < totalFrames; ++i) {
+        const std::size_t noteIndex = (i / noteFrames) % aMajorNotes.size();
+        phase += 6.28318530717958647692 * aMajorNotes[noteIndex] / sampleRate;
+        input[i] = 0.2f * static_cast<float>(std::sin(phase));
+    }
+    mixaura::PitchCorrector corrector;
+    require(corrector.prepare(sampleRate), "Could not prepare Auto-Key test");
+    mixaura::TuningParameters parameters;
+    parameters.correction = 0.0f;
+    parameters.mode = mixaura::CorrectionMode::modern;
+    parameters.humanize = 0.0f;
+    parameters.vibratoPreserve = 0.0f;
+    for (std::size_t offset = 0; offset < totalFrames; offset += blockSize) {
+        const std::size_t count = std::min<std::size_t>(blockSize, totalFrames - offset);
+        const float* inputs[] = {input.data() + offset};
+        float* outputs[] = {output.data() + offset};
+        corrector.processBlock(inputs, outputs, static_cast<std::uint32_t>(count), 1, parameters);
+    }
+    const auto suggestion = corrector.readout();
+    std::cout << "Auto-Key synthetic A-major sequence: key " << suggestion.suggestedKey
+              << ", scale " << static_cast<int>(suggestion.suggestedScale)
+              << ", confidence " << suggestion.keyConfidence << '\n';
+    require(suggestion.suggestedKey == 9 &&
+                suggestion.suggestedScale == mixaura::Scale::major,
+            "Auto-Key did not identify an A-major sequence");
+    require(suggestion.keyConfidence >= 0.08f,
+            "Auto-Key suggestion was not accompanied by meaningful confidence");
+
+    mixaura::PitchCorrector singleNote;
+    require(singleNote.prepare(sampleRate), "Could not prepare single-note Auto-Key test");
+    std::vector<float> sustained(sampleRate * 2);
+    std::vector<float> sustainedOutput(sustained.size());
+    for (std::size_t i = 0; i < sustained.size(); ++i)
+        sustained[i] = 0.2f * static_cast<float>(std::sin(
+                                   6.28318530717958647692 * 440.0 * i / sampleRate));
+    const float* sustainedInputs[] = {sustained.data()};
+    float* sustainedOutputs[] = {sustainedOutput.data()};
+    singleNote.processBlock(sustainedInputs, sustainedOutputs,
+                            static_cast<std::uint32_t>(sustained.size()), 1, parameters);
+    require(singleNote.readout().suggestedKey == -1 &&
+                singleNote.readout().keyConfidence == 0.0f,
+            "Auto-Key invented a tonal suggestion from a single sustained note");
+}
+
+void testNonFiniteInputIsSanitized()
+{
+    mixaura::PitchCorrector corrector;
+    require(corrector.prepare(48000.0), "Could not prepare non-finite-input test");
+    std::array<float, 512> input{};
+    std::array<float, 512> output{};
+    input[11] = std::numeric_limits<float>::quiet_NaN();
+    input[237] = std::numeric_limits<float>::infinity();
+    const float* inputs[] = {input.data()};
+    float* outputs[] = {output.data()};
+    mixaura::TuningParameters parameters;
+    corrector.processBlock(inputs, outputs, static_cast<std::uint32_t>(input.size()),
+                           1, parameters);
+    require(std::all_of(output.begin(), output.end(),
+                        [](const float sample) { return std::isfinite(sample); }),
+            "Non-finite input propagated to the audio output");
 }
 
 void testWetDryLatencyAlignment()
@@ -378,6 +677,12 @@ int main()
             testPitchDetectorFrequencyRange(sampleRate, 1200.0);
         }
         testHumanizeRecovery();
+        testHumanizePreservesVibrato();
+        testCorrectionModes();
+        testFlexTuneAndReferenceTuning();
+        testFormantPreserveChangesResynthesis();
+        testAutoKeyNeedsMusicalEvidence();
+        testNonFiniteInputIsSanitized();
         testNoteTransitionHysteresis();
         testWetDryLatencyAlignment();
         testStereoCorrection();

@@ -13,6 +13,19 @@ enum class Scale : int {
     minor = 2
 };
 
+enum class CorrectionMode : int {
+    natural = 0,
+    modern = 1,
+    hardTune = 2
+};
+
+enum class VoiceRange : int {
+    autoDetect = 0,
+    low = 1,
+    mid = 2,
+    high = 3
+};
+
 struct TuningParameters {
     float correction = 1.0f;
     float retuneMilliseconds = 35.0f;
@@ -20,6 +33,12 @@ struct TuningParameters {
     Scale scale = Scale::chromatic;
     bool bypass = false;
     float humanize = 0.0f;
+    float vibratoPreserve = 0.0f;
+    float flexTuneCents = 0.0f;
+    float referenceHz = 440.0f;
+    bool formantPreserve = true;
+    CorrectionMode mode = CorrectionMode::natural;
+    VoiceRange voiceRange = VoiceRange::autoDetect;
 };
 
 struct PitchReadout {
@@ -30,6 +49,9 @@ struct PitchReadout {
     float centsFromTarget = 0.0f;
     int note = -1;
     int targetNote = -1;
+    int suggestedKey = -1;
+    Scale suggestedScale = Scale::major;
+    float keyConfidence = 0.0f;
 };
 
 class PitchCorrector {
@@ -47,14 +69,17 @@ public:
     std::uint32_t latencyFrames() const noexcept { return latencyFrames_; }
     PitchReadout readout() const noexcept { return readout_; }
 
-    static double midiToFrequency(double midi) noexcept;
-    static double frequencyToMidi(double frequency) noexcept;
+    static double midiToFrequency(double midi, double referenceHz = 440.0) noexcept;
+    static double frequencyToMidi(double frequency, double referenceHz = 440.0) noexcept;
     static int nearestScaleNote(double midi, int key, Scale scale) noexcept;
 
 private:
-    void analyze() noexcept;
+    void analyze(float referenceHz, VoiceRange voiceRange) noexcept;
+    void updateKeySuggestion() noexcept;
     void scheduleGrain(std::int64_t sourceCenter,
                        double sourceFrequency,
+                       double targetFrequency,
+                       bool preserveFormants,
                        std::int64_t outputCenter) noexcept;
     float inputAt(std::int64_t frame, std::uint32_t channel) const noexcept;
     float monoAt(std::int64_t frame) const noexcept;
@@ -63,7 +88,8 @@ private:
                        float right,
                        float& outputLeft,
                        float& outputRight,
-                       const TuningParameters& parameters) noexcept;
+                       const TuningParameters& parameters,
+                       float retuneCoefficient) noexcept;
 
     double sampleRate_ = 0.0;
     std::uint32_t decimation_ = 1;
@@ -87,7 +113,15 @@ private:
     std::uint32_t decimationCounter_ = 0;
     float decimationSum_ = 0.0f;
     float detectedFrequency_ = 0.0f;
+    float detectedMidi_ = 0.0f;
     float detectedConfidence_ = 0.0f;
+    float detectedReferenceHz_ = 440.0f;
+    float wetCoefficient_ = 0.0f;
+    float vibratoCoefficient_ = 0.0f;
+    float sustainCenterCoefficient_ = 0.0f;
+    float sustainRiseCoefficient_ = 0.0f;
+    float vibratoAmount_ = 0.0f;
+    bool analysisUpdated_ = false;
     float targetMidi_ = 69.0f;
     float smoothedMidi_ = 69.0f;
     float wetAmount_ = 0.0f;
@@ -95,6 +129,15 @@ private:
     std::uint32_t unvoicedFrames_ = 0;
     float humanizeRecovery_ = 0.0f;
     float humanizeRecoveryCoefficient_ = 0.0f;
+    float sustainProgress_ = 0.0f;
+    float pitchCenterMidi_ = 69.0f;
+    float pitchCenterCoefficient_ = 0.0f;
+    float sustainCenterMidi_ = 69.0f;
+    std::array<float, 12> pitchClassHistogram_{};
+    float keyEvidence_ = 0.0f;
+    int suggestedKey_ = -1;
+    Scale suggestedScale_ = Scale::major;
+    float keyConfidence_ = 0.0f;
     double synthesisPhase_ = 0.0;
     PitchReadout readout_{};
 };
