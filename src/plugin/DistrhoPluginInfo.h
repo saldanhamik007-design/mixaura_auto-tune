@@ -1,6 +1,6 @@
 #pragma once
 
-#define DISTRHO_PLUGIN_BRAND "Mix Xaur"
+#define DISTRHO_PLUGIN_BRAND "Mix Aura"
 #define DISTRHO_PLUGIN_BRAND_ID MxAu
 #define DISTRHO_PLUGIN_HAS_UI 1
 #define DISTRHO_PLUGIN_IS_RT_SAFE 1
@@ -14,7 +14,7 @@
 #define DISTRHO_UI_USER_RESIZABLE 1
 
 #ifdef MIXXAUR_MONO_BUILD
-#define DISTRHO_PLUGIN_NAME "Mix Xaur AutoTune Mono"
+#define DISTRHO_PLUGIN_NAME "Mix Aura AutoTune (Mono)"
 #define DISTRHO_PLUGIN_URI "urn:mixxaur:autotune:mono"
 #define DISTRHO_PLUGIN_CLAP_ID "audio.mixxaur.autotune.mono"
 #define DISTRHO_PLUGIN_UNIQUE_ID MXAM
@@ -23,7 +23,7 @@
 #define DISTRHO_PLUGIN_NUM_INPUTS 1
 #define DISTRHO_PLUGIN_NUM_OUTPUTS 1
 #else
-#define DISTRHO_PLUGIN_NAME "Mix Xaur AutoTune"
+#define DISTRHO_PLUGIN_NAME "Mix Aura AutoTune"
 #define DISTRHO_PLUGIN_URI "urn:mixxaur:autotune"
 #define DISTRHO_PLUGIN_CLAP_ID "audio.mixxaur.autotune"
 #define DISTRHO_PLUGIN_UNIQUE_ID MXAT

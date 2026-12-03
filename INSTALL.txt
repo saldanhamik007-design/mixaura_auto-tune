@@ -1,9 +1,9 @@
-Mix Xaur AutoTune - Windows x64 VST3
+Mix Aura AutoTune - Windows x64 VST3
 ====================================
 
 PACKAGE CONTENTS
-- mix_xaur_autotune.vst3: stereo VST3 bundle
-- mix_xaur_autotune_mono.vst3: mono VST3 bundle
+- mix_xaur_autotune.vst3: stereo bundle; displayed name: Mix Aura AutoTune
+- mix_xaur_autotune_mono.vst3: mono bundle; displayed name: Mix Aura AutoTune (Mono)
 - This installation guide
 
 REQUIREMENTS
@@ -16,16 +16,25 @@ INSTALLATION
 1. Extract the package ZIP.
 2. Copy one or both .vst3 folders to:
    C:\Program Files\Common Files\VST3
-3. Restart your DAW and rescan its VST3 plug-ins.
-4. Choose the stereo bundle for a normal stereo track, or the mono bundle
-   where a mono input/output plug-in is required.
+3. Restart FL Studio, open Plugin Manager, and run a full VST3 scan. Confirm
+   that the VST3 search path includes the standard Common Files\VST3 folder.
+4. Search for "Mix Aura AutoTune" (or "Mix Aura AutoTune (Mono)"). Open the
+   stereo version for a normal stereo track, or the mono version where a mono
+   input/output plug-in is required.
+
+IDENTITY AND PROJECT COMPATIBILITY
+The VST3 display name and manufacturer have been corrected to Mix Aura. The
+existing VST3 class identifiers and URIs are intentionally retained to avoid
+unnecessarily changing the plug-in identity used by saved projects. DAW project
+migration and discovery still require confirmation in the target host.
 
 VALIDATION LIMITS
-The Windows CI build checks x64 compilation, DSP tests, and VST3 bundle
-structure. It does not load or audition the plug-in in FL Studio or another
-DAW. Audio quality, automation/state restoration, and host stability still
-require validation in the target host.
+The Windows CI build verifies x64 compilation, DSP tests, and VST3 bundle
+structure. It does not load or audition the plug-in in FL Studio or another DAW.
+Audio quality, automation/state restoration, and host stability require testing
+in the target host. Do not treat compilation or bundle structure checks as proof
+of FL Studio discovery or click-free operation.
 
-The current DSP reports 60 ms latency. The Formant Preserve control selects an
-unresampled PSOLA grain path; it is not an independent formant-tracking system.
-Audition the output carefully before using it in a production session.
+The current DSP reports 60 ms latency. Formant Preserve selects an unresampled
+PSOLA grain path; it is not an independent formant-tracking system. Audition the
+output carefully before production use.
