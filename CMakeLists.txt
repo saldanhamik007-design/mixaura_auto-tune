@@ -37,5 +37,26 @@ if(MIXXAUR_BUILD_PLUGIN)
     )
     find_package(OpenGL REQUIRED)
     FetchContent_MakeAvailable(DPF)
+
+    if(MSVC)
+        set(khronos_root "${DPF_ROOT_DIR}/khronos")
+        file(MAKE_DIRECTORY "${khronos_root}/GL" "${khronos_root}/KHR")
+        file(DOWNLOAD
+            "https://raw.githubusercontent.com/KhronosGroup/OpenGL-Registry/6af574a14089ccfee87efe230ebcdd8742859813/api/GL/glext.h"
+            "${khronos_root}/GL/glext.h"
+            EXPECTED_HASH SHA256=d7b6f15b1bb209e08bd6ada36983f8bb40429e66c24083aa2474d55205d97047
+            TLS_VERIFY ON
+        )
+        file(DOWNLOAD
+            "https://raw.githubusercontent.com/KhronosGroup/EGL-Registry/aa39a34729e6d20b0b982e279c351976a5c91075/api/KHR/khrplatform.h"
+            "${khronos_root}/KHR/khrplatform.h"
+            EXPECTED_HASH SHA256=7b1e01aaa7ad8f6fc34b5c7bdf79ebf5189bb09e2c4d2e79fc5d350623d11e83
+            TLS_VERIFY ON
+        )
+    endif()
+
     add_subdirectory(src/plugin)
+    if(MSVC)
+        target_include_directories(dgl-opengl BEFORE PRIVATE "${khronos_root}")
+    endif()
 endif()

@@ -16,7 +16,8 @@ Waves code, artwork, branding, or proprietary assets.
 - `src/plugin/` contains the DPF VST3/CLAP adapter and NanoVG editor.
 - `tests/` contains deterministic offline signal tests.
 - CMake downloads a pinned revision of DISTRHO Plugin Framework (DPF) at
-  configure time. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+  configure time. Windows builds also retrieve hash-verified Khronos OpenGL
+  headers from pinned revisions. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 The detector uses a decimated YIN-style difference function with a 70–1200 Hz
 analysis range. Scale targeting supports chromatic, major, and natural-minor
