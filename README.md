@@ -74,8 +74,24 @@ ctest --test-dir build-dsp --output-on-failure
 ```
 
 The default build creates VST3 and CLAP mono/stereo binaries. Windows x64 builds
-are configured in `.github/workflows/build.yml`; this repository has not yet
-been built on a Windows runner in this development session.
+are configured in `.github/workflows/build.yml`. The Windows CI run builds the
+VST3 and CLAP variants, runs the DSP tests, checks the VST3 bundle architecture,
+and publishes the `mix-xaur-autotune-windows-x64-vst3` artifact.
+
+### Installing the Windows VST3
+
+Download and extract the Windows x64 VST3 artifact from the successful
+`Build` workflow run. Copy the included `.vst3` bundles to:
+
+```text
+C:\Program Files\Common Files\VST3
+```
+
+Restart FL Studio, open **Options → Manage plugins**, and run **Find plugins**.
+Choose the stereo bundle for normal stereo tracks; the mono bundle is available
+for mono-only use. There is no installer. The CI build and bundle structure are
+validated, but loading and operating the plug-in inside FL Studio or another
+VST3 host has not yet been tested.
 
 ## Known limitations before release
 
@@ -89,7 +105,7 @@ been built on a Windows runner in this development session.
   sustained sessions, or real-host automation behavior.
 - The legacy Windows VST3 binary was supplied without source. This rebuild uses
   new DPF-generated VST3 identifiers, so existing DAW sessions may not resolve
-  this plug-in as the old binary. The Windows build and preset/session migration
+  this plug-in as the old binary. Preset/session migration and host compatibility
   need explicit validation before replacing the old installation.
 - The 60 ms latency and current PSOLA implementation need further optimization
   and listening evaluation before live-performance or commercial claims.

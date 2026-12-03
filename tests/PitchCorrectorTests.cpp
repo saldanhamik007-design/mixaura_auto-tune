@@ -100,6 +100,43 @@ void testPitchCorrectionAtSampleRate(const std::uint32_t sampleRate,
             "Selected pitch was not dominant in the corrected output");
 }
 
+void testPitchDetectorFrequencyRange(const std::uint32_t sampleRate,
+                                     const double inputFrequency)
+{
+    mixaura::PitchCorrector detector;
+    require(detector.prepare(sampleRate), "Could not prepare pitch range test");
+    const std::size_t totalFrames = sampleRate;
+    std::vector<float> input(totalFrames);
+    std::vector<float> output(totalFrames);
+    for (std::size_t i = 0; i < totalFrames; ++i) {
+        input[i] = 0.2f * static_cast<float>(std::sin(
+                                6.28318530717958647692 * inputFrequency * i / sampleRate));
+    }
+
+    mixaura::TuningParameters parameters;
+    parameters.correction = 0.0f;
+    constexpr std::uint32_t blockSize = 127;
+    for (std::size_t offset = 0; offset < totalFrames; offset += blockSize) {
+        const std::size_t count = std::min<std::size_t>(blockSize, totalFrames - offset);
+        const float* inputs[] = {input.data() + offset};
+        float* outputs[] = {output.data() + offset};
+        detector.processBlock(inputs, outputs, static_cast<std::uint32_t>(count), 1, parameters);
+    }
+
+    const auto readout = detector.readout();
+    const double tolerance = std::max(2.0, inputFrequency * 0.01);
+    if (std::abs(readout.frequencyHz - inputFrequency) >= tolerance ||
+        readout.confidence <= 0.78f) {
+        std::cerr << "Pitch edge " << inputFrequency << " Hz at " << sampleRate
+                  << " Hz sample rate: detected " << readout.frequencyHz
+                  << " Hz, confidence " << readout.confidence << '\n';
+    }
+    require(std::abs(readout.frequencyHz - inputFrequency) < tolerance,
+            "Pitch detector missed a frequency-range boundary");
+    require(readout.confidence > 0.78f,
+            "Pitch detector confidence was low at a frequency-range boundary");
+}
+
 void testHumanizeRecovery()
 {
     constexpr std::uint32_t sampleRate = 48000;
@@ -334,7 +371,12 @@ int main()
         testInvalidSampleRate();
         testPitchCorrectionAtSampleRate(44100, 1);
         testPitchCorrectionAtSampleRate(48000, 64);
+        testPitchCorrectionAtSampleRate(88200, 128);
         testPitchCorrectionAtSampleRate(96000, 257);
+        for (const std::uint32_t sampleRate : {44100u, 48000u, 88200u, 96000u}) {
+            testPitchDetectorFrequencyRange(sampleRate, 70.0);
+            testPitchDetectorFrequencyRange(sampleRate, 1200.0);
+        }
         testHumanizeRecovery();
         testNoteTransitionHysteresis();
         testWetDryLatencyAlignment();

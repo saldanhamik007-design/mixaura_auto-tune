@@ -152,7 +152,7 @@ void PitchCorrector::analyze() noexcept
     const double analysisRate = sampleRate_ / decimation_;
     const int minLag = std::max(2, static_cast<int>(analysisRate / maximumFrequency));
     const int maxLag = std::min(static_cast<int>(analysisSize / 2) - 1,
-                                static_cast<int>(analysisRate / minimumFrequency));
+                                static_cast<int>(std::ceil(analysisRate / minimumFrequency)) + 1);
 
     float cumulativeDifference = 0.0f;
     float bestValue = 1.0f;
@@ -193,7 +193,7 @@ void PitchCorrector::analyze() noexcept
     detectedConfidence_ = 0.0f;
     if (bestLag >= minLag && bestLag <= maxLag && bestValue < 0.35f) {
         double refinedLag = bestLag;
-        if (bestLag > minLag && bestLag < maxLag) {
+        if (bestLag > 1 && bestLag < maxLag) {
             const double left = normalized[static_cast<std::size_t>(bestLag - 1)];
             const double center = normalized[static_cast<std::size_t>(bestLag)];
             const double right = normalized[static_cast<std::size_t>(bestLag + 1)];
@@ -201,6 +201,8 @@ void PitchCorrector::analyze() noexcept
             if (std::abs(denominator) > 1.0e-12)
                 refinedLag += 0.5 * (left - right) / denominator;
         }
+        refinedLag = std::clamp(refinedLag, analysisRate / maximumFrequency,
+                                analysisRate / minimumFrequency);
         const double frequency = analysisRate / refinedLag;
         if (frequency >= minimumFrequency && frequency <= maximumFrequency) {
             detectedFrequency_ = static_cast<float>(frequency);
