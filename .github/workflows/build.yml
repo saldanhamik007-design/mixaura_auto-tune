@@ -1,0 +1,47 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  dsp-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure DSP tests
+        run: cmake -S . -B build -DMIXXAUR_BUILD_PLUGIN=OFF -DCMAKE_BUILD_TYPE=Release
+      - name: Build DSP tests
+        run: cmake --build build --parallel
+      - name: Run DSP tests
+        run: ctest --test-dir build --output-on-failure
+
+  windows-x64-plugins:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure VST3 and CLAP
+        run: cmake -S . -B build -A x64 -DMIXXAUR_BUILD_PLUGIN=ON -DBUILD_TESTING=ON
+      - name: Build plug-ins
+        run: cmake --build build --config Release --parallel
+      - name: Run DSP tests
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Verify VST3 bundles
+        shell: pwsh
+        run: |
+          $bundles = @(Get-ChildItem -Path build/bin -Directory -Filter "*.vst3")
+          if ($bundles.Count -ne 2) {
+            throw "Expected stereo and mono VST3 bundles; found $($bundles.Count)."
+          }
+          foreach ($bundle in $bundles) {
+            $modules = @(Get-ChildItem -Path $bundle.FullName -Recurse -File -Filter "*.vst3")
+            if ($modules.Count -ne 1) {
+              throw "Expected one Windows VST3 module in $($bundle.Name); found $($modules.Count)."
+            }
+          }
+      - name: Upload Windows VST3 bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: mix-xaur-autotune-windows-x64-vst3
+          path: build/bin/*.vst3
+          if-no-files-found: error
