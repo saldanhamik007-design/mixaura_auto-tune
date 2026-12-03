@@ -1,0 +1,31 @@
+Mix Xaur AutoTune - Windows x64 VST3
+====================================
+
+PACKAGE CONTENTS
+- mix_xaur_autotune.vst3: stereo VST3 bundle
+- mix_xaur_autotune_mono.vst3: mono VST3 bundle
+- This installation guide
+
+REQUIREMENTS
+- 64-bit Windows
+- Microsoft Visual C++ Redistributable 2015-2022 (x64)
+  Download only from Microsoft's official page:
+  https://aka.ms/vs/17/release/vc_redist.x64.exe
+
+INSTALLATION
+1. Extract the package ZIP.
+2. Copy one or both .vst3 folders to:
+   C:\Program Files\Common Files\VST3
+3. Restart your DAW and rescan its VST3 plug-ins.
+4. Choose the stereo bundle for a normal stereo track, or the mono bundle
+   where a mono input/output plug-in is required.
+
+VALIDATION LIMITS
+The Windows CI build checks x64 compilation, DSP tests, and VST3 bundle
+structure. It does not load or audition the plug-in in FL Studio or another
+DAW. Audio quality, automation/state restoration, and host stability still
+require validation in the target host.
+
+The current DSP reports 60 ms latency. The Formant Preserve control selects an
+unresampled PSOLA grain path; it is not an independent formant-tracking system.
+Audition the output carefully before using it in a production session.

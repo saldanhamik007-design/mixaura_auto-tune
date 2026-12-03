@@ -25,6 +25,9 @@ if(BUILD_TESTING)
     add_test(NAME mixaura_dsp_tests COMMAND mixaura_dsp_tests)
 endif()
 
+add_executable(mixaura_voice_render tools/RenderVoice.cpp)
+target_link_libraries(mixaura_voice_render PRIVATE mixaura_dsp)
+
 if(MIXXAUR_BUILD_PLUGIN)
     set(DPF_LIBRARIES OFF CACHE BOOL "" FORCE)
     set(DPF_EXAMPLES OFF CACHE BOOL "" FORCE)

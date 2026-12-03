@@ -1,0 +1,53 @@
+Mix Xaur AutoTune - Development Validation
+==========================================
+
+Scope
+-----
+Local Linux development build. This is not a DAW-host acceptance report.
+
+Build and automated tests
+-------------------------
+- Complete Linux build: PASS
+  - Stereo and mono VST3 bundles compiled.
+  - Stereo and mono CLAP plug-ins compiled.
+  - DSP test executable and offline WAV renderer compiled.
+- CTest DSP suite: PASS (1/1 test executable).
+- AddressSanitizer + UndefinedBehaviorSanitizer DSP suite: PASS (1/1).
+- git diff --check: PASS.
+- DSP tests exercise 44.1, 48, 88.2, and 96 kHz; block sizes of 1, 64, 128,
+  and 257 frames; pitch range boundaries; mono/stereo; bypass latency
+  alignment; finite output; correction modes; Humanize/Vibrato independence;
+  Flex Tune; Auto-Key evidence; and resynthesis-path selection.
+
+Supplied vocal WAV offline render
+---------------------------------
+- Input: stereo, 16-bit PCM, 44.1 kHz, 917,723 frames.
+- Input file was read only; dry and processed renders were written separately.
+- Renderer overwrite protection was checked: using the input as an output and
+  using an existing output path were both refused. The source SHA-256 remained
+  `00fb4edb8b23eb1b10a0f2d5630dba2b3479f54c9b24f96d17157b487aa9345a`.
+- Render settings: Natural mode, chromatic scale, 78% correction, 68 ms
+  retune, 62% Humanize, 78% Vibrato Preserve, Formant Preserve enabled.
+- Reported DSP latency: 2,646 frames (60 ms).
+- Best pitch readout: 221.768 Hz at 0.988879 detector confidence; target
+  220.805 Hz. This is the single highest-confidence frame, not a whole-record
+  accuracy score.
+- Highest Auto-Key candidate: A minor at 0.49428 confidence. This is below the
+  editor's 0.60 "reliable" visual threshold, is only a suggestion, and was not
+  applied. Confirm/reject behavior still needs host validation.
+- Latency-aligned dry RMS/peak: 0.106622 / 0.687775. Processed RMS/peak:
+  0.0890935 / 0.621979. These are signal-level measurements only and do not
+  establish sound quality or absence of artifacts.
+
+Not verified
+------------
+- No listening evaluation of the new renders.
+- No FL Studio or other VST3/CLAP host load test.
+- No host automation, state restoration, long-duration, underrun, or
+  real-time CPU validation.
+- No Windows x64 build was run locally; the build requires the Windows CI job.
+- No screenshot of the compiled interface in a real host.
+
+Do not claim clicks, crackles, or interruptions have been eliminated based on
+these tests. A successful build and synthetic tests are not a substitute for
+listening and host validation.

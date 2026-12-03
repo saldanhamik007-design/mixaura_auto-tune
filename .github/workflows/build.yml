@@ -39,9 +39,20 @@ jobs:
               throw "Expected one Windows VST3 module in $($bundle.Name); found $($modules.Count)."
             }
           }
+      - name: Package Windows VST3 bundles and installation guide
+        shell: pwsh
+        run: |
+          $stage = Join-Path $PWD "build\windows-x64-package"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item -Path "build\bin\*.vst3" -Destination $stage -Recurse
+          Copy-Item -Path "INSTALL.txt" -Destination $stage
+          Compress-Archive -Path "$stage\*" `
+            -DestinationPath "build\mixaura-autotune-windows-x64.zip" -Force
       - name: Upload Windows VST3 bundles
         uses: actions/upload-artifact@v4
         with:
           name: mix-xaur-autotune-windows-x64-vst3
-          path: build/bin/*.vst3
+          path: |
+            build/bin/*.vst3
+            build/mixaura-autotune-windows-x64.zip
           if-no-files-found: error
